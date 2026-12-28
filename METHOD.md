@@ -1,12 +1,29 @@
-# How v1.1 works
+# How v1.2 works
 
 The [baseline](assumptions/baseline.json) is a stress test of an eight-year build starting in 2035. It uses constant 2026 US dollars. Nothing establishes that 2035, the prices or the throughput will be achieved. Change inputs to challenge the result. Section references map to the [evidence register](evidence/claims.csv).
+
+## v1.2 investment comparisons
+
+[comparisons.csv](releases/v1.2.0/comparisons.csv) reuses the quarterly cash flows described below. [experiments](model/comparisons.py) sets Earth uptime equal to orbital uptime before each named change. The current edition uses 90% for each. The historical reference in mission.selected, annual.csv and the price rows in scenarios.csv still uses 100% on Earth. Higher uptime reduces the number of ground computers needed to match a given orbital service.
+
+The three packages specify the flight cost and non-compute hardware per satellite. They are reference ($20m and $500k), lower_fare ($10m and $500k) and lower_both ($10m and $100k). Each gets the same 34 tests. Fields identify overrides. All remaining inputs come from the baseline. Under a custom configuration these packages still impose their named flight and manufacturing assumptions.
+
+- **same_start** supplies the same work at the same time. **delay_N** moves the entire ground investment N years later, leaving the last year of service later too. At flat prices ground NPV divides by 1.1 to the power N. No waiting penalty, contract expiry, alternative rental or gains from newer machines. **delay_5_price_fall_5** also lets the real fee decline on the calendar.
+- **life_N** changes both computer lives and the spacecraft life, holding deliveries at 52 flights per year. A longer life grows peak capacity and assumes buyers for the extra work. This is a different fleet size. **earth_uptime_N** varies only ground equipment availability in percent. **area_N** applies N% of ideal net radiation before ageing. The model resizes the ground service to match.
+- **power_N** uses N US cents/kWh. **price_fall_N** cuts the service fee by N% annually after launch, holding productivity fixed. **ground_cost_fall_10** reduces successive terrestrial cost per job without passing those savings on. **half_sold** sells 50% of available work. **half_billed_length** bills 250 tokens at unchanged throughput instead of 500. The latter isolates a pricing assumption. It is not a measured workload.
+- NPV is discounted after-tax cash flow at programme start. **orbit_minus_earth_usd** compares building in orbit with building on Earth. **orbit_minus_best_alternative_usd** compares orbit with the better of Earth and doing nothing. The latter matters whenever Earth NPV is negative.
+
+[thresholds.csv](releases/v1.2.0/thresholds.csv) separates the nominal bill for 31 × 175 kW × 1.2 × 8,760 hours × 4 years from a complete investment comparison. Electricity-only price is flight cost divided by those kWh. Full-project parity sets the NPV difference to zero, with commissioning, losses, downtime, tax and timed costs. Bisection uses $0–1/kWh and 50–100% ground uptime, with 42 steps and blanks outside the bracket. All stored rates are fractions or dollars/kWh. Precision helps reproduction and does not imply knowledge of the inputs.
+
+[frontier.csv](releases/v1.2.0/frontier.csv) uses the same start, equal availability and flat prices. Flight cost and the non-compute cost of 31 spacecraft enter the same purchase and depreciation schedule. Solve for the combined budget at zero difference over $0–100m. Subtract each flight cost and divide by 31. A blank ceiling in this release means flight alone exceeds the budget. Tests reprice every feasible point. These are engineering cost targets conditional on the assumptions, not quotations.
+
+At six cents the assumed electricity rate is close to the 2025 Texas industrial average of 6.35 cents (eia25). A future hyperscale contract may be priced differently. The UK dates in [uk.csv](evidence/uk.csv) distinguish electricity delivery and building opening. They cannot estimate the customer’s actual wait.
 
 ## What is connected
 
 The mission calculation in [mission.py](model/mission.py) carries available power into accepted work, quarterly cash flows and project value. Only the selected manifest gets priced. A failed launch mass, scalar volume, panel-mass or zero-service check blocks the mission valuation. A smaller-than-target service is valued at its own output. Unknown packed size means all flight results are conditional. Even a volume pass cannot establish fit, interfaces, separation or access to the desired orbit.
 
-[Results](releases/v1.1.0/results.json) also contain independent_bounds, the original v1.0 arithmetic checks. Those numbers ignore fleet feasibility and cannot be interpreted as linked economics. In particular, the $200/kg tariff only appears in isolated comparisons. The project pays for dedicated flights. No launch revenue is counted.
+[Results](releases/v1.2.0/results.json) also contain independent_bounds, the original v1.0 arithmetic checks. Those numbers ignore fleet feasibility and cannot be interpreted as linked economics. In particular, the $200/kg tariff only appears in isolated comparisons. The project pays for dedicated flights. No launch revenue is counted.
 
 ## Independent v1.0 input checks
 
@@ -118,4 +135,4 @@ A ground delay shifts the entire alternative, including its expiry, by whole yea
 
 ## Reproduction
 
-[scenarios.py](model/scenarios.py) gives each row’s overrides. All rows inherit the common baseline except the explicit edits, including the annual price path. [annual.csv](releases/v1.1.0/annual.csv) covers the selected path only. Discounting uses unrounded quarters. Tests include a hand-calculated single flight, zero-rate reconciliation and deliberately infeasible configurations. Use the [v1.0 tag](https://github.com/OpenXeroth/orbital-compute-observatory/tree/v1.0.0) for the original independent estimates.
+[scenarios.py](model/scenarios.py) gives each row’s overrides. All rows inherit the common baseline except the explicit edits, including the annual price path. [annual.csv](releases/v1.2.0/annual.csv) covers the selected path only. Discounting uses unrounded quarters. Tests include a hand-calculated single flight, zero-rate reconciliation and deliberately infeasible configurations. Use the [v1.0 tag](https://github.com/OpenXeroth/orbital-compute-observatory/tree/v1.0.0) for the original independent estimates.

@@ -1,4 +1,16 @@
-# Decision before LinkedIn publication
+# Reading v1.2 critically
+
+Compare [the 102 cases](releases/v1.2.0/comparisons.csv) using the same ground availability before drawing conclusions. Equal 90% equipment uptime is a controlled comparison. It is not an observed reliability estimate. In the cheap-flight, cheap-spacecraft case, the orbital lead disappears around 93.15% terrestrial uptime or with a 10% loss of effective radiator area. A 5% annual real fee decline makes both projects unattractive even where orbit ranks first.
+
+The reference model assumes 500 billable tokens per paid answer, a flat 2026 proxy fee through 2035, 500 accepted answers per second per available unit and 80% of output sold. None is an observed AI1 sale. Halving billed length alone reduces reference orbital NPV from +$2.50bn to −$18.19bn. A quote for accepted work and an audited workload trace are prerequisites for an earnings claim. The 102 rows are dependent experiments on the same assumptions. Counting wins would have no probabilistic meaning.
+
+The delay chart holds hardware and demand fixed and shifts the full terrestrial project. A better test would use two binding delivery schedules for the same expiring order, including rental options. A first launch gives no guarantee about time to deliver a gigawatt. The four-year case peaks below that target. The six-year case supplies more work and assumes that it sells.
+
+The tests check the historical series, independently discount delayed ground cash flows and reprice break-even points. Neither arithmetic checks nor the existence of a favourable case establishes engineering feasibility or commercial viability.
+
+## Archived v1.1 notes
+
+### Decision before LinkedIn publication
 
 **Publish the argument as a conditional experiment. Do not pitch a SpaceX price target or present 1.4% as a property of orbital computing.** This is an internal critical review of the model and article, without independent external engineering sign-off.
 

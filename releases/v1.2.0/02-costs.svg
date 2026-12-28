@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1480" viewBox="0 0 1200 740" font-family="Lato, Arial, sans-serif">
+<title>How cheap must a satellite be?</title><desc>The line shows where both investments have the same value. Each flight carries 31 satellites.</desc>
+<rect x="0" y="0" width="1200" height="740" fill="#f8faf9" rx="0"/>
+<text x="44" y="47" text-anchor="start" fill="#006c66" font-size="20" font-weight="700">ORBITAL COMPUTE OBSERVATORY    /    01     +     FIG. 2</text>
+<text x="1156" y="47" text-anchor="end" fill="#455e70" font-size="20" font-weight="700">XEROTH     /     v1.2</text>
+<text x="44" y="105" text-anchor="start" fill="#102e45" font-size="45" font-weight="700">How cheap must a satellite be?</text>
+<text x="44" y="150" text-anchor="start" fill="#455e70" font-size="26" font-weight="400">The line shows where both investments have the same value. Each flight carries 31 satellites.</text>
+<text x="116" y="209" text-anchor="start" fill="#102e45" font-size="25" font-weight="700">Cost per satellite excluding computers (US$ thousands)</text>
+<rect x="116" y="233.00000000000006" width="1000" height="342" fill="#fff0e4" rx="0"/>
+<polygon points="116,575 965.2143064999999,575 116,262.7082872870968" fill="#def3ee"/>
+<line x1="116" y1="575.0" x2="1116" y2="575.0" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="583.0" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">0</text>
+<line x1="116" y1="518.0" x2="1116" y2="518.0" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="526.0" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">100</text>
+<line x1="116" y1="461.0" x2="1116" y2="461.0" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="469.0" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">200</text>
+<line x1="116" y1="404.0" x2="1116" y2="404.0" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="412.0" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">300</text>
+<line x1="116" y1="347.0" x2="1116" y2="347.0" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="355.0" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">400</text>
+<line x1="116" y1="290.0" x2="1116" y2="290.0" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="298.0" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">500</text>
+<line x1="116" y1="233.00000000000006" x2="1116" y2="233.00000000000006" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="96" y="241.00000000000006" text-anchor="end" fill="#455e70" font-size="23" font-weight="400">600</text>
+<text x="116" y="609" text-anchor="middle" fill="#455e70" font-size="24" font-weight="400">0</text>
+<text x="366" y="609" text-anchor="middle" fill="#455e70" font-size="24" font-weight="400">5</text>
+<text x="616" y="609" text-anchor="middle" fill="#455e70" font-size="24" font-weight="400">10</text>
+<text x="866" y="609" text-anchor="middle" fill="#455e70" font-size="24" font-weight="400">15</text>
+<text x="1116" y="609" text-anchor="middle" fill="#455e70" font-size="24" font-weight="400">20</text>
+<line x1="116" y1="262.7082872870968" x2="965.2143064999999" y2="575" stroke="#102e45" stroke-width="5" stroke-dasharray="none"/>
+<line x1="616" y1="575" x2="616" y2="446.57925650000004" stroke="#102e45" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="616" cy="446.57925650000004" r="10" fill="#102e45" stroke="white" stroke-width="3"/>
+<text x="657" y="429" text-anchor="start" fill="#102e45" font-size="25" font-weight="700">$225,000 at $10m per flight</text>
+<text x="719" y="321" text-anchor="start" fill="#ad4123" font-size="35" font-weight="700">Earth leads</text>
+<text x="180" y="492" text-anchor="start" fill="#006c66" font-size="35" font-weight="700">Orbit leads</text>
+<text x="616" y="648" text-anchor="middle" fill="#102e45" font-size="26" font-weight="700">Cost per flight (US$ millions)</text>
+<line x1="44" y1="667" x2="1156" y2="667" stroke="#bacbd0" stroke-width="2" stroke-dasharray="none"/>
+<text x="44" y="710" text-anchor="start" fill="#455e70" font-size="23" font-weight="400">Same start date    /    90% uptime at both sites    /    Four years of service    /    Electricity at 6 US cents per kWh</text>
+</svg>

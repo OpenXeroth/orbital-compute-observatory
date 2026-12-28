@@ -1,23 +1,28 @@
 # Orbital Compute Observatory
 
-**What would it take for SpaceX to earn more serving an AI customer from orbit than from Earth?**
+**When could SpaceX earn more serving an AI customer from orbit than from Earth?**
 
-[Read the article](articles/01.md) · [Model report](releases/v1.1.0/report.md) · [Download the scenarios](releases/v1.1.0/scenarios.csv) · [Critical review](REVIEW.md)
+[Illustrated results](releases/v1.2.0/report.md) · [102 comparisons](releases/v1.2.0/comparisons.csv) · [Break-even prices](releases/v1.2.0/thresholds.csv) · [Flight and hardware limits](releases/v1.2.0/frontier.csv) · [Method](METHOD.md) · [Evidence](evidence/claims.csv)
 
-## v1.1.0 · 28 December 2026
+## v1.2.0 · 28 December 2026
 
-The illustrative fleet delivers **959 MW** at peak scale, below the 1 GW target. A steady 70°C radiator, 31 spacecraft per flight and sufficient paying demand remain unverified. The comparison values only the service the model can deliver under those conditions.
+If both locations can supply the same service on the same dates, a $20m flight and $500,000 per satellite excluding computers leave **Earth ahead by $4.53bn**. At a $10m flight, matching Earth requires the rest of each satellite to cost about **$225,000 or less**. At $500,000, an earlier start can also change the decision.
 
-| Annual fall in price per accepted answer | Year-five orbital after-tax operating profit | Orbital project NPV | Equivalent ground NPV |
+| Flight | Satellite excluding computers | Earth starts with orbit | Earth starts five years later |
 |---:|---:|---:|---:|
-| 0% | $2.39bn | $2.50bn | $9.84bn |
-| 2% | $1.75bn | −$1.02bn | $6.32bn |
-| 5% | $0.87bn | −$5.81bn | $1.67bn |
-| 10% | −$0.54bn | −$13.17bn | −$5.30bn |
+| $20m | $500,000 | Earth by $4.53bn | Earth by $1.87bn |
+| $10m | $500,000 | Earth by $2.09bn | Orbit by $0.58bn |
+| $10m | $100,000 | Orbit by $0.95bn | Orbit by $3.62bn |
 
-NPV is at a hypothetical 2035 start in constant 2026 US dollars. These rows freeze hardware productivity and assume a 2026 price proxy survives until launch. They test exposure to price competition. **No measured AI1 throughput, spacecraft cost, customer commitment or stock valuation is claimed.**
+These differences compare after-tax net present values at a hypothetical 2035 start, in 2026 US dollars. The test allows 90% machine availability on both sides, sales of 80% of available output, four-year equipment life, six US cents per kWh, flat real fees, a 10% real return and unchanged hardware productivity. The delay shifts the entire ground cash flow, including retirement. Demand survives the wait. No contract, flight cost, packed manifest or achievable performance has been established.
 
-### Reproduce the release
+![Equivalent investment values by flight cost and spacecraft manufacturing cost](releases/v1.2.0/02-costs.svg)
+
+**Relative advantage does not establish viability.** With the cheapest hardware and flights, a 5% annual fall in real fees leaves orbit $1.05bn ahead of Earth, yet both fall short of the required return. If ground machines are available 95% of the time while orbit stays at 90%, the flat-price $0.95bn orbital lead becomes a $0.53bn ground lead.
+
+The [historical pricing runs](releases/v1.2.0/scenarios.csv) and [annual cash flows](releases/v1.2.0/annual.csv) reproduce v1.1 with 100% ground availability in the reference case. That assumption gives Earth a $7.34bn lead. Use **comparisons.csv** for this edition's equal-availability analysis. See [the limitations](REVIEW.md) and [release history](releases/README.md).
+
+## Reproduce the release
 
 Python 3.10+ standard library. No network, accelerator or account needed.
 
@@ -27,11 +32,8 @@ python3 -m model --check
 python3 -m model
 ~~~
 
-Copy [the baseline](assumptions/baseline.json) to a local file, change an input and run `python3 -m model --config my-case.json`. If changing mission service years also set comparison years to match. The selected DCF uses mission.flight_cost_usd. The independent v1.0 comparison uses comparison.launch_usd_kg. Read [the model boundaries](METHOD.md) before interpreting either.
+The final command prints JSON. Change inputs in a copy of [baseline.json](assumptions/baseline.json) and run `python3 -m model --config my-case.json`. Match comparison.years with mission.service_years. For a custom run read mission.selected first. Named experiments vary particular fields deliberately. Use `python3 -m model --write` only when regenerating published baseline outputs, including the three SVGs.
 
-- [Annual cash flows](releases/v1.1.0/annual.csv) and [all results](releases/v1.1.0/results.json)
-- [Evidence register](evidence/claims.csv) and [ten UK examples](evidence/uk.csv)
-- [Forecasts](predictions/register.csv), [review history](releases/README.md) and [how to contribute](CONTRIBUTING.md)
-- [Release v1.1.0](https://github.com/OpenXeroth/orbital-compute-observatory/releases/tag/v1.1.0) and [original edition](https://github.com/OpenXeroth/orbital-compute-observatory/tree/v1.0.0)
+[Release v1.2.0](https://github.com/OpenXeroth/orbital-compute-observatory/releases/tag/v1.2.0) · [All outputs](releases/v1.2.0/results.json) · [UK cases](evidence/uk.csv) · [Forecasts](predictions/register.csv) · [Contribute](CONTRIBUTING.md) · [Archived v1.1 article](https://github.com/OpenXeroth/orbital-compute-observatory/blob/v1.1.0/articles/01.md)
 
-Reviews are editorial, quarterly from 31 March 2027 and after material disclosures. CI checks reproduction. Public for scrutiny. No general reuse licence granted. Third-party rights remain with their owners.
+Quarterly editorial review from 31 March 2027 and after material disclosures. Public for scrutiny. No general reuse licence granted. Third-party rights remain with their owners.

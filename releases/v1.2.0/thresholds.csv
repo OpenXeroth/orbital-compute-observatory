@@ -1,0 +1,4 @@
+package,flight_cost_usd,spacecraft_ex_compute_usd,full_load_ground_kwh,electricity_only_usd_kwh,full_project_usd_kwh,parity_ground_availability
+reference,20000000.0,500000,228110400.0,0.087677,0.185053,0.774912
+lower_fare,10000000.0,500000,228110400.0,0.043838,0.117514,0.837801
+lower_both,10000000.0,100000,228110400.0,0.043838,0.033766,0.931545

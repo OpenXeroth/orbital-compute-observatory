@@ -31,6 +31,40 @@ def table(rows):
     return buf.getvalue()
 
 
+def article_report(r):
+    lines = [
+        "## Article comparison · 90% uptime on both sides unless varied", "",
+        "The first section uses equal availability. The historical pricing tables below use 100% on Earth. "
+        "All comparisons use the 2035 decision date, constant 2026 US dollars and a 10% real discount rate. "
+        "Positive differences favour orbit. Neither build is attractive if both net present values are negative.", "",
+        "[All comparisons](comparisons.csv) · [Thresholds](thresholds.csv) · [Manufacturing limits](frontier.csv)", "",
+        "Flight | Satellite excluding compute | Change | Orbit NPV ($bn) | Earth NPV ($bn) | Difference ($bn)",
+        "---:|---:|---|---:|---:|---:",
+    ]
+    for v in r["comparisons"]:
+        if v["scenario"] in {"same_start", "earth_uptime_95", "price_fall_5", "power_10", "area_90",
+                             "delay_5", "life_6", "half_sold", "half_billed_length"}:
+            lines.append(f"${v['flight_cost_usd']/1e6:.0f}m | ${v['spacecraft_ex_compute_usd']/1e3:.0f}k | "
+                         + v["scenario"].replace("_", " ") + " | "
+                         + " | ".join(f"{v[k]/1e9:.2f}" for k in ("orbit_npv_usd", "earth_npv_usd", "orbit_minus_earth_usd")))
+    row = r["thresholds"][0]
+    cap = r["frontier"][20]["max_spacecraft_ex_compute_usd"]
+    lines.extend([
+        "", "## How to read the figures", "",
+        "![Site reuse on Earth and replacement in orbit](01-infrastructure.svg)", "",
+        f"At full load {row['full_load_ground_kwh']:,.0f} kWh covers one flight’s equivalent computers for four years. "
+        f"At {row['electricity_only_usd_kwh']*100:.1f} US cents/kWh the gross bill equals a $20m flight. "
+        f"Both investments have the same NPV at {row['full_project_usd_kwh']*100:.1f} cents with $500k per spacecraft.", "",
+        "![Investment parity by flight and spacecraft cost](02-costs.svg)", "",
+        f"At $10m per flight the maximum non-compute cost at parity is ${cap:,.0f} per satellite. "
+        "A blank ceiling means Earth wins even with free non-compute hardware.", "",
+        "![Effect of shifting the entire terrestrial investment](03-timing.svg)", "",
+        "Delay shifts all ground purchases and receipts. Buyers wait and technology stays unchanged. "
+        "The dates in the UK register supply context only.", "",
+    ])
+    return lines
+
+
 def report(r):
     a = r["mission"]
     p = a["physical"]
@@ -39,6 +73,10 @@ def report(r):
         "",
         "[Method](../../METHOD.md) · [Assumptions](../../assumptions/baseline.json) · [CSV sensitivity runs](scenarios.csv) · [Annual cash flows](annual.csv)",
         "",
+    ]
+    if "comparisons" in r:
+        lines.extend(article_report(r))
+    lines += [
         "## Capacity test",
         "",
         "Beginning-of-life bounds for the selected target at constant availability, with equal flights and no attrition. Cargo excludes the dispenser. The fit check includes it.",
@@ -65,7 +103,7 @@ def report(r):
         "",
         f"The programme launches {a['launched_tonnes']:,.0f} tonnes of spacecraft. Gross investment including development is ${v['total_invested'] / 1e9:.2f}bn. Peak cumulative funding need before financing is ${v['peak_funding'] / 1e9:.2f}bn.",
         "",
-        "## Sales sensitivity",
+        "## Legacy reference · 100% ground availability",
         "",
         "All money below in billions of constant US dollars. NOPAT is after-tax operating profit. NPV is measured at programme start. These scenarios assume full demand for the specified billable share, no terminal multiple and a fixed deployment commitment.",
         "",
@@ -119,7 +157,12 @@ def main():
     args = parser.parse_args()
     if (args.check or args.write) and args.config != BASE:
         parser.error("Only the baseline has published snapshots")
-    r = normalise(evaluate(json.loads(args.config.read_text())))
+    cfg = json.loads(args.config.read_text())
+    r = normalise(evaluate(cfg))
+    if r.get("version") == "1.2.0" and not r["mission"]["physical"]["blocking"]:
+        from .comparisons import experiments
+        extra = experiments(cfg)
+        r.update(normalise(extra))
     raw = json.dumps(r, indent=2, allow_nan=False) + "\n"
     if not (args.write or args.check):
         print(raw, end="")
@@ -130,6 +173,10 @@ def main():
         "scenarios.csv": table(r["scenarios"]),
         "annual.csv": table(r["mission"].get("selected", {}).get("years", [])),
     }
+    if "comparisons" in r:
+        from .figures import figures
+        outputs.update({name + ".csv": table(r[name]) for name in extra})
+        outputs.update(figures(r))
     dest = ROOT / "releases" / ("v" + r["version"])
     if args.write:
         dest.mkdir(parents=True, exist_ok=True)

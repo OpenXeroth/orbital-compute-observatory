@@ -33,3 +33,5 @@ zhu,2026-11-02,preprint,"The Price of Intelligence, v2, abstract",Posted prices 
 algo,2026-12-28,research,"The Price of Progress, reviewed",Rapid price declines at fixed benchmark capability can coexist with rising costs at the frontier.,https://arxiv.org/abs/2511.23455
 joule,2026-10-01,paper,"Google Suncatcher research, Joule online",Launch learning curve scenario in mid-2030s. No committed tariff or spacecraft unit cost.,https://doi.org/10.1016/j.joule.2026.102678
 crf,2024,method,"Annual Technology Baseline, capital recovery factor",Standard annuity method only. Return and duration assumptions are ours.,https://atb.nlr.gov/electricity/2024/equations_%26_variables
+eia25,2025,statistics,"US EIA Electric Power Annual Table 2.10, Texas, 2025 industrial",6.35 cents/kWh statewide industrial average. Context only for a six-cent scenario. No future site quote.,https://www.eia.gov/electricity/annual/html/epa_02_10.html
+applefm,2026-12-28,product,Apple Foundation Models framework,On-device language work can substitute for some remote requests. No estimate of aggregate effects.,https://developer.apple.com/foundation-models-framework
