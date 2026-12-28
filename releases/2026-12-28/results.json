@@ -1,0 +1,188 @@
+{
+  "as_of": "2026-12-28",
+  "designs": {
+    "june": {
+      "units": 8334,
+      "total_panel_m2": 916740,
+      "kw_per_panel_m2": 1.090909,
+      "panels": [
+        {
+          "kg_m2": 5,
+          "unit_kg": 550,
+          "fleet_t": 4583.7
+        },
+        {
+          "kg_m2": 10,
+          "unit_kg": 1100,
+          "fleet_t": 9167.4
+        }
+      ],
+      "average_wall_c": {
+        "cold_sky": 50.194918,
+        "illustration": 63.95044,
+        "stress": 85.76171
+      },
+      "continuous_peak_wall_c": 80.012342,
+      "total_emitting_area_convention_c": 118.315247,
+      "wall_cases": [
+        {
+          "wall_c": 65,
+          "spare_kw": 1.834209
+        },
+        {
+          "wall_c": 70,
+          "spare_kw": 10.80962
+        },
+        {
+          "wall_c": 75,
+          "spare_kw": 20.186065
+        }
+      ],
+      "gradients": [
+        {
+          "drop_k": 0,
+          "capacity_kw": 145.185382
+        },
+        {
+          "drop_k": 5,
+          "capacity_kw": 135.59957
+        },
+        {
+          "drop_k": 10,
+          "capacity_kw": 126.420721
+        }
+      ],
+      "gross_electrical_margin_kw": 30,
+      "burst_excess_heat_mj": 1.8,
+      "burst_min_electric_deficit_mj": 0.0
+    },
+    "larger": {
+      "units": 5715,
+      "total_panel_m2": 914400,
+      "kw_per_panel_m2": 1.09375,
+      "panels": [
+        {
+          "kg_m2": 5,
+          "unit_kg": 800,
+          "fleet_t": 4572.0
+        },
+        {
+          "kg_m2": 10,
+          "unit_kg": 1600,
+          "fleet_t": 9144.0
+        }
+      ],
+      "average_wall_c": {
+        "cold_sky": 50.405224,
+        "illustration": 64.12995,
+        "stress": 85.930908
+      },
+      "continuous_peak_wall_c": 90.474924,
+      "total_emitting_area_convention_c": 118.544483,
+      "wall_cases": [
+        {
+          "wall_c": 65,
+          "spare_kw": 2.213394
+        },
+        {
+          "wall_c": 70,
+          "spare_kw": 15.268539
+        },
+        {
+          "wall_c": 75,
+          "spare_kw": 28.907004
+        }
+      ],
+      "gradients": [
+        {
+          "drop_k": 0,
+          "capacity_kw": 211.178737
+        },
+        {
+          "drop_k": 5,
+          "capacity_kw": 197.235739
+        },
+        {
+          "drop_k": 10,
+          "capacity_kw": 183.884684
+        }
+      ],
+      "gross_electrical_margin_kw": 35,
+      "burst_excess_heat_mj": 4.5,
+      "burst_min_electric_deficit_mj": 2.4
+    }
+  },
+  "units_saved": 2619,
+  "area_saved_m2": 2340,
+  "replacements": [
+    {
+      "years": 5,
+      "availability": 1.0,
+      "units_per_flight": 22,
+      "kg_per_unit_ceiling": 4545.454545
+    },
+    {
+      "years": 5,
+      "availability": 0.9,
+      "units_per_flight": 25,
+      "kg_per_unit_ceiling": 4000.0
+    },
+    {
+      "years": 3,
+      "availability": 0.9,
+      "units_per_flight": 41,
+      "kg_per_unit_ceiling": 2439.02439
+    }
+  ],
+  "costs": {
+    "electricity_usd": 441504.0,
+    "shell_allocation_usd": 395500.0,
+    "launch_usd": 600000,
+    "powered": {
+      "equal_work_launch_ceiling_usd_kg": 147.168,
+      "equal_work_premium_usd": -158496.0,
+      "work_ratio_needed_zero_premium": 1.046054,
+      "scenarios": [
+        {
+          "work_ratio": 0.8,
+          "net_premium_ceiling_usd": -846796.8
+        },
+        {
+          "work_ratio": 0.9,
+          "net_premium_ceiling_usd": -502646.4
+        },
+        {
+          "work_ratio": 1.0,
+          "net_premium_ceiling_usd": -158496.0
+        },
+        {
+          "work_ratio": 1.1,
+          "net_premium_ceiling_usd": 185654.4
+        }
+      ]
+    },
+    "new_build": {
+      "equal_work_launch_ceiling_usd_kg": 279.001333,
+      "equal_work_premium_usd": 237004.0,
+      "work_ratio_needed_zero_premium": 0.938232,
+      "scenarios": [
+        {
+          "work_ratio": 0.8,
+          "net_premium_ceiling_usd": -530396.8
+        },
+        {
+          "work_ratio": 0.9,
+          "net_premium_ceiling_usd": -146696.4
+        },
+        {
+          "work_ratio": 1.0,
+          "net_premium_ceiling_usd": 237004.0
+        },
+        {
+          "work_ratio": 1.1,
+          "net_premium_ceiling_usd": 620704.4
+        }
+      ]
+    }
+  }
+}

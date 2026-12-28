@@ -1,0 +1,34 @@
+{
+  "as_of": "2026-12-28",
+  "designs": {
+    "june": {"average_kw": 120, "peak_kw": 150, "area_m2": 110, "solar_kw": 150, "refs": ["june", "scn"]},
+    "larger": {"average_kw": 175, "peak_kw": 250, "area_m2": 160, "solar_kw": 210, "refs": ["star", "scn"]}
+  },
+  "environments": {
+    "cold_sky": {"emissivity": 0.88, "sink_k": 2.7, "refs": ["orig", "post"]},
+    "illustration": {"emissivity": 0.91, "sink_k": 220, "refs": ["dan"]},
+    "stress": {"emissivity": 0.80, "sink_k": 260, "refs": []}
+  },
+  "thermal": {
+    "wall_c": [65, 70, 75],
+    "coolant_hot_c": 85, "coolant_cold_c": 70,
+    "wall_drop_k": [0, 5, 10], "burst_seconds": 60, "refs": ["post", "nasa"]
+  },
+  "fleet": {
+    "target_kw": 1000000, "panel_kg_m2": [5, 10],
+    "launches_year": 52, "payload_ceiling_kg": 100000,
+    "cases": [
+      {"years": 5, "availability": 1.0},
+      {"years": 5, "availability": 0.9},
+      {"years": 3, "availability": 0.9}
+    ],
+    "refs": ["marco", "icef", "starmass"]
+  },
+  "comparison": {
+    "years": 4, "pue": 1.2, "usd_kwh": 0.06,
+    "shell_usd_mw": 11300000, "shell_years": 20,
+    "launch_mass_kg": 3000, "launch_usd_kg": 200,
+    "common_compute_usd": 3000000, "work_ratios": [0.8, 0.9, 1.0, 1.1],
+    "refs": ["jll", "ml"]
+  }
+}
