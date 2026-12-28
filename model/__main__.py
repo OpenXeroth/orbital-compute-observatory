@@ -1,4 +1,6 @@
 import argparse
+import csv
+import io
 import json
 from pathlib import Path
 
@@ -13,49 +15,98 @@ def normalise(x):
         return {k: normalise(v) for k, v in x.items()}
     if isinstance(x, list):
         return [normalise(v) for v in x]
-    return round(x, 6) if isinstance(x, float) else x
+    if isinstance(x, float):
+        return round(x, 2 if abs(x) >= 100000 else 6)
+    return x
+
+
+def table(rows):
+    if not rows:
+        return ""
+    buf = io.StringIO()
+    names = list(dict.fromkeys(k for row in rows for k in row))
+    writer = csv.DictWriter(buf, fieldnames=names, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buf.getvalue()
 
 
 def report(r):
-    c = r["costs"]
+    a = r["mission"]
+    p = a["physical"]
     lines = [
-        f"# Model results · {r['as_of']}",
+        f"# Orbital Compute Observatory v{r['version']} · {r['as_of']}",
         "",
-        "Scenario calculations only. See the [method](../../METHOD.md) and [inputs](../../assumptions/baseline.json) at the same tag.",
+        "[Method](../../METHOD.md) · [Assumptions](../../assumptions/baseline.json) · [CSV sensitivity runs](scenarios.csv) · [Annual cash flows](annual.csv)",
         "",
-        "## Fleet and thermal bounds",
+        "## Capacity test",
         "",
-        "Design | Units | Panel m² | Average wall °C, illustration | Continuous peak °C, illustration",
-        "---|---:|---:|---:|---:",
+        "Beginning-of-life bounds for the selected target at constant availability, with equal flights and no attrition. Cargo excludes the dispenser. The fit check includes it.",
+        "",
+        "Effective area | IT kW | Units per flight | Cargo t | Fits known limits",
+        "---:|---:|---:|---:|---",
     ]
-    for name, d in r["designs"].items():
+    for row in p["no_attrition_bounds"]:
+        cargo = row["cargo_kg"]
         lines.append(
-            f"{name} | {d['units']:,} | {d['total_panel_m2']:,} | {d['average_wall_c']['illustration']:.2f} | {d['continuous_peak_wall_c']:.2f}"
+            f"{row['effective_area']:.0%} | {row['usable_kw']:.2f} | {row['units']} | {cargo / 1000 if cargo else '—'} | {row['fits_known_limits']}"
         )
+    if p["blocking"]:
+        return "\n".join(lines + ["", "Blocked by " + ", ".join(p["blocking"]) + "\n"])
+    v = a["selected"]
     lines += [
         "",
-        "## Larger design in steady replacement",
+        f"The selected manifest weighs {p['manifest_kg'] / 1000:g} tonnes including flight hardware. Packing remains unverified. With commissioning and losses the fleet peaks at **{a['peak_mw']:.1f} MW**. "
+        + (
+            "It misses the target."
+            if a["target_first_quarter"] is None
+            else f"Target reached in quarter {a['target_first_quarter']}."
+        ),
         "",
-        "Life in years | Availability | Units per flight | Gross kg per unit ceiling",
-        "---:|---:|---:|---:",
+        f"The programme launches {a['launched_tonnes']:,.0f} tonnes of spacecraft. Gross investment including development is ${v['total_invested'] / 1e9:.2f}bn. Peak cumulative funding need before financing is ${v['peak_funding'] / 1e9:.2f}bn.",
+        "",
+        "## Sales sensitivity",
+        "",
+        "All money below in billions of constant US dollars. NOPAT is after-tax operating profit. NPV is measured at programme start. These scenarios assume full demand for the specified billable share, no terminal multiple and a fixed deployment commitment.",
+        "",
+        "Annual fall in selling price | Year 5 revenue | Year 5 NOPAT | Orbit NPV | Ground NPV | Orbit less best of ground or no build",
+        "---:|---:|---:|---:|---:|---:",
     ]
-    for row in r["replacements"]:
-        lines.append(
-            f"{row['years']} | {row['availability']:.0%} | {row['units_per_flight']} | {row['kg_per_unit_ceiling']:,.1f}"
-        )
+    for row in r["scenarios"]:
+        if row["case"].startswith("price_"):
+            lines.append(
+                f"{row['annual_decline']:.0%} | "
+                + " | ".join(
+                    f"{row[k] / 1e9:,.2f}"
+                    for k in ("year5_benefit", "year5_nopat", "project_npv", "ground_npv", "incremental_vs_best")
+                )
+            )
+    b = a["break_even"]
+    if b["max_annual_decline"] is not None:
+        lines += [
+            "",
+            f"Zero orbital NPV at an annual realised price fall of **{b['max_annual_decline']:.2%}**. At flat prices the service needs ${b['flat_usd_per_million_answers']:.2f} per million accepted answers or {b['min_flat_utilisation']:.1%} utilisation at the assumed price. This is a project hurdle, with no assurance the ground comparison is beaten.",
+        ]
+    else:
+        lines += ["", "Even flat prices do not cover the cost of capital."]
     lines += [
         "",
-        "## Maximum net orbital premium after launch, USD",
+        "## Falling terrestrial costs",
         "",
-        "Negative values require savings elsewhere. Positive values are budgets for remaining differences.",
+        "The following rows reduce the cost of each successive ground build by the configured annual rate. Pass-through is the fraction of that annual percentage fall reflected in retail prices.",
         "",
-        "Orbit / ground accepted work | Powered site | New build",
-        "---:|---:|---:",
+        "Pass-through | Annual price decline | Orbit NPV | Ground NPV | Difference",
+        "---:|---:|---:|---:|---:",
     ]
-    for a, b in zip(c["powered"]["scenarios"], c["new_build"]["scenarios"], strict=True):
-        lines.append(
-            f"{a['work_ratio']:.0%} | {a['net_premium_ceiling_usd']:,.2f} | {b['net_premium_ceiling_usd']:,.2f}"
-        )
+    for row in r["scenarios"]:
+        if row["case"].startswith("cost_transfer_"):
+            lines.append(
+                f"{row['case'].split('_')[-1]}% | {row['annual_decline']:.1%} | {row['project_npv'] / 1e9:.2f} | {row['ground_npv'] / 1e9:.2f} | {row['advantage_over_build'] / 1e9:.2f}"
+            )
+    lines += [
+        "",
+        "All figures are conditional on the unverified mission and customer assumptions. The model does not predict SpaceX earnings or stock value. See the [critical review](../../REVIEW.md).",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -69,11 +120,17 @@ def main():
     if (args.check or args.write) and args.config != BASE:
         parser.error("Only the baseline has published snapshots")
     r = normalise(evaluate(json.loads(args.config.read_text())))
-    outputs = {"results.json": json.dumps(r, indent=2, allow_nan=False) + "\n", "report.md": report(r)}
+    raw = json.dumps(r, indent=2, allow_nan=False) + "\n"
     if not (args.write or args.check):
-        print(outputs["results.json"], end="")
+        print(raw, end="")
         return
-    dest = ROOT / "releases" / r["as_of"]
+    outputs = {
+        "results.json": raw,
+        "report.md": report(r),
+        "scenarios.csv": table(r["scenarios"]),
+        "annual.csv": table(r["mission"].get("selected", {}).get("years", [])),
+    }
+    dest = ROOT / "releases" / ("v" + r["version"])
     if args.write:
         dest.mkdir(parents=True, exist_ok=True)
     for name, contents in outputs.items():

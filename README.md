@@ -1,26 +1,25 @@
 # Orbital Compute Observatory
 
-**Can a customer on Earth get useful AI work from orbit sooner or more cheaply than from the best available ground site?**
+**What would it take for SpaceX to earn more serving an AI customer from orbit than from Earth?**
 
-[Read issue 01](articles/01.md) · [Reproduce the numbers](releases/2026-12-28/report.md) · [Examine the evidence](evidence/claims.csv) · [See what we expect to learn](predictions/register.csv)
+[Read the article](articles/01.md) · [Model report](releases/v1.1.0/report.md) · [Download the scenarios](releases/v1.1.0/scenarios.csv) · [Critical review](REVIEW.md)
 
-### 28 December 2026 · Baseline v1.0.0
+## v1.1.0 · 28 December 2026
 
-SpaceX published two AI1 configurations. At **1 GW of average IT power**, the larger design saves 2,619 spacecraft and just 0.26% of radiator area. These are design scenarios. Actual performance, service life, launch-ready mass and cost per successful request remain unknown.
+The illustrative fleet delivers **959 MW** at peak scale, below the 1 GW target. A steady 70°C radiator, 31 spacecraft per flight and sufficient paying demand remain unverified. The comparison values only the service the model can deliver under those conditions.
 
-| Input or calculated output | June design | Larger design |
-|---|---:|---:|
-| Average / peak IT kW | 120 / 150 | 175 / 250 |
-| Quoted radiator m² per unit | 110 | 160 |
-| Whole spacecraft at 1 GW, fully available | 8,334 | 5,715 |
-| Total quoted radiator m² | 916,740 | 914,400 |
-| Required wall temperature in the two-face illustration | 64.0°C | 64.1°C |
+| Annual fall in price per accepted answer | Year-five orbital after-tax operating profit | Orbital project NPV | Equivalent ground NPV |
+|---:|---:|---:|---:|
+| 0% | $2.39bn | $2.50bn | $9.84bn |
+| 2% | $1.75bn | −$1.02bn | $6.32bn |
+| 5% | $0.87bn | −$5.81bn | $1.67bn |
+| 10% | −$0.54bn | −$13.17bn | −$5.30bn |
 
-A gigawatt measures electricity. Our [service test](METHOD.md#one-workload) counts correct answers delivered within two seconds. At equal work, our illustrative launch leaves **$237,004** for all remaining net orbital costs against a new building. Against existing powered space the gap is **−$158,496**. A 10% output shortfall reverses the new-build result under the baseline hardware assumption. **We have no paired orbital and terrestrial service measurements yet.**
+NPV is at a hypothetical 2035 start in constant 2026 US dollars. These rows freeze hardware productivity and assume a 2026 price proxy survives until launch. They test exposure to price competition. **No measured AI1 throughput, spacecraft cost, customer commitment or stock valuation is claimed.**
 
-### Run locally
+### Reproduce the release
 
-Python 3.10+ with the standard library. No downloads, API keys or accelerator required for the calculations.
+Python 3.10+ standard library. No network, accelerator or account needed.
 
 ~~~sh
 python3 -m unittest discover -s tests -v
@@ -28,12 +27,11 @@ python3 -m model --check
 python3 -m model
 ~~~
 
-For a sensitivity run, copy [baseline.json](assumptions/baseline.json) to a separate file, edit it and run `python3 -m model --config my-case.json`. Custom runs print JSON and leave the published snapshot untouched. See the [equations and assumptions](METHOD.md), [machine-readable results](releases/2026-12-28/results.json) and [10 UK project examples](evidence/uk.csv).
+Copy [the baseline](assumptions/baseline.json) to a local file, change an input and run `python3 -m model --config my-case.json`. If changing mission service years also set comparison years to match. The selected DCF uses mission.flight_cost_usd. The independent v1.0 comparison uses comparison.launch_usd_kg. Read [the model boundaries](METHOD.md) before interpreting either.
 
-### How this changes over time
+- [Annual cash flows](releases/v1.1.0/annual.csv) and [all results](releases/v1.1.0/results.json)
+- [Evidence register](evidence/claims.csv) and [ten UK examples](evidence/uk.csv)
+- [Forecasts](predictions/register.csv), [review history](releases/README.md) and [how to contribute](CONTRIBUTING.md)
+- [Release v1.1.0](https://github.com/OpenXeroth/orbital-compute-observatory/releases/tag/v1.1.0) and [original edition](https://github.com/OpenXeroth/orbital-compute-observatory/tree/v1.0.0)
 
-Review at quarter ends, starting **31 March 2027**, and after material flight, hardware, pricing or service disclosures. The review is editorial. CI only checks the calculations. Publish a new numbered article when evidence changes a conclusion or resolves a material uncertainty. Record quiet reviews too.
-
-Each article links to a version tag. The tag preserves the model, assumptions, records, results and article as read together. Follow [the update procedure](CONTRIBUTING.md) to challenge an input or submit a correction. [Issue 01 release](https://github.com/OpenXeroth/orbital-compute-observatory/releases/tag/v1.0.0).
-
-OpenXeroth · Research by Graham Wallington. Public for scrutiny. Third-party material remains with its owners. No general reuse licence is granted in this release.
+Reviews are editorial, quarterly from 31 March 2027 and after material disclosures. CI checks reproduction. Public for scrutiny. No general reuse licence granted. Third-party rights remain with their owners.

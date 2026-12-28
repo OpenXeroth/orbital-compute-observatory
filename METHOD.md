@@ -1,8 +1,14 @@
-# What the baseline measures
+# How v1.1 works
 
-The [input file](assumptions/baseline.json) is the numerical source of truth. Section references point to IDs in [claims.csv](evidence/claims.csv). A source for a design number does not validate the scenarios we apply to it. All monetary values are illustrative nominal US dollars.
+The [baseline](assumptions/baseline.json) is a stress test of an eight-year build starting in 2035. It uses constant 2026 US dollars. Nothing establishes that 2035, the prices or the throughput will be achieved. Change inputs to challenge the result. Section references map to the [evidence register](evidence/claims.csv).
 
-## Input boundaries
+## What is connected
+
+The mission calculation in [mission.py](model/mission.py) carries available power into accepted work, quarterly cash flows and project value. Only the selected manifest gets priced. A failed launch mass, scalar volume, panel-mass or zero-service check blocks the mission valuation. A smaller-than-target service is valued at its own output. Unknown packed size means all flight results are conditional. Even a volume pass cannot establish fit, interfaces, separation or access to the desired orbit.
+
+[Results](releases/v1.1.0/results.json) also contain independent_bounds, the original v1.0 arithmetic checks. Those numbers ignore fleet feasibility and cannot be interpreted as linked economics. In particular, the $200/kg tariff only appears in isolated comparisons. The project pays for dedicated flights. No launch revenue is counted.
+
+## Independent v1.0 input checks
 
 | Field | Basis |
 |---|---|
@@ -35,7 +41,7 @@ At full availability take the ceiling of target IT kW divided by average unit kW
     units per flight = ceil(target kW / (unit kW × availability × flights/year × years))
     gross mass ceiling per unit = payload ceiling / units per flight
 
-This is a long-run average after build-up. It omits commissioning delay, spares, attrition and packing. Use availability 1 if the quoted average already includes downtime. At fixed work a doubling of accepted requests per kWh halves energy demand, subject to integer rounding and capacity constraints. Training across tightly coupled accelerators requires a different test.
+This is a long-run average after build-up. It omits commissioning delay, spares, attrition and packing. These are isolated v1.0 bounds. Use availability 1 if the quoted average already includes downtime. At fixed work a doubling of accepted requests per kWh halves energy demand, subject to integer rounding and capacity constraints. Training across tightly coupled accelerators requires a different test.
 
 ## One workload
 
@@ -45,7 +51,7 @@ This is a long-run average after build-up. It omits commissioning delay, spares,
 * Cycle the [SQuAD validation split](https://huggingface.co/datasets/rajpurkar/squad/tree/7b6d24c440a36b6815f21b70d25016731768db1f) in published row order. Use the exact template below. Substitute the unaltered context and question. No answer caching. Use identical model and tokenizer revisions and report batching and software versions.
 * A common London client offers both 175 kW IT installations the same open-loop schedules, including when unreachable. Test 10, 100 and 1,000 requests per second for 24 hours each, evenly spaced in integer milliseconds. Report each separately, with 100/s the primary case. Measure from scheduled send to final answer including queuing, transmission and retries. Publish the power trace and offered volume. Low load can conceal spare capacity.
 * Score an answer correct if it equals any reference after case folding and collapsing whitespace on both sides. Compare the entire decoded answer, with special tokens removed. Count at most one final answer per offered request. A wrong, missing or late answer earns zero. A 24-hour run cannot establish multiyear availability.
-* Record one CSV per system with exact header `request_id,sent_ms,elapsed_ms,correct`. Use unique sequence IDs mapped to the same questions, integer send offsets relative to test start, elapsed milliseconds and 1 or 0. For no response leave elapsed blank and set correct to 0. Include every offered ID. Verify the full schedule, prompt and correctness labels separately. The scorer checks pairing and timing, and trusts the supplied labels. No prompt text or customer data is required in public logs.
+* Record one CSV per system with exact header `request_id,sent_ms,elapsed_ms,correct`. Use ordered canonical decimal IDs from 0 to rate × 86,400 − 1 mapped to the same questions, with send offsets in milliseconds equal to floor(1,000 × ID / rate), elapsed milliseconds and 1 or 0. For no response leave elapsed blank and set correct to 0. Include every offered ID. The rate and 24-hour duration specify the complete schedule. The scorer streams each log against it, checks all IDs and offsets and trusts the supplied labels. Verify prompts and correctness separately. No prompt text or customer data is required in public logs.
 
 ~~~text
 Answer with only the shortest exact span from the passage.
@@ -53,25 +59,63 @@ Passage: {context}
 Question: {question}
 ~~~
 
-Run `python3 -m model.score ground.csv orbit.csv`. The output ratio q is accepted orbital answers / accepted ground answers. Ground must complete some work. Zero orbital completions means the service fails. For q > 0 add the measured ratio to a local copy of comparison.work_ratios to explore pricing. Extrapolation over four years is a separate assumption. Include outages in q only once. No official MLPerf result is implied.
 
-## Cost of equivalent work
+Run `python3 -m model.score ground.csv orbit.csv --rate 100` for the primary test. Repeat for 10 and 1,000. Optional `--ground-kwh` and `--orbit-kwh` readings must cover the full run at the same metering boundary. The scorer reports Wh per accepted answer, missing and late completions, and p99 of returned answers rounded up to whole milliseconds with overflow above 2,000 ms. Missing attempts earn zero. Correct and late can overlap. Require identical quality checks and report the highest sustained rate meeting the agreed acceptance and latency thresholds. Three fixed rates only bracket saturation.
 
-For p kW average IT draw, assume the same hardware expenditure H on each side and a common comparison period. The two systems can deliver different quantities of accepted work.
+The 500 accepted answers/s per 175 kW used below cannot be established by a 100/s test. Measure at high offered load, then calibrate throughput at full available power without reapplying any downtime already in the observations. There is no automatic link from a short log to lifetime service.
 
-    electricity = p × PUE × 8760 × years × tariff
-    shell allocation = p / 1000 × shell USD/MW × years / shell life
-    G = electricity alone or electricity + shell allocation
-    L = launch kg × launch USD/kg
-    (H + L + X) / orbital answers = (H + G) / ground answers
-    maximum X = q × (H + G) − H − L
+## One spacecraft and its cohort
 
-X is the net remaining orbital premium, including spacecraft, different hardware prices, operations, ground stations, risk and disposal less any omitted ground costs at parity. Put any material ground costs inside G before scaling by q. A positive ceiling is room to pay these costs. A negative one requires other savings. At q = 1, H cancels, the launch ceiling before extras is G / kg. At X = 0, q must reach (H + L) / (H + G). Do not infer profit from either.
+At operating age a in years, use the opening value for each quarter. The nominal 70°C wall is an assumed limit. The effective area fraction represents inactive area or fin losses independent of the background. To avoid double counting, the 10 kW bus load is charged once to electricity and its 10 kW heat once to the shared radiator.
 
-No financing, replacement reserve, residual value, launch failure rate, environmental price or time advantage is included. A future comparison should measure first useful service and full delivery separately, compare the best realistic ground alternative and value earlier service using incremental margin only. Keep avoided cost and additional revenue distinct.
+    thermal IT = ideal net rejection × effective fraction × (1 − radiator loss)^a − shared heat
+    electrical IT = rated array × delivered fraction × (1 − array loss)^a − bus kW
+    usable IT = max(0, min(advertised average, thermal IT, electrical IT))
 
-## Evidence limits
+Rated array delivery starts at 95%. Each degradation rate is 0.5% annually. Neither rate comes from AI1 tests. Power at retirement is a separate end-point check. The model does not simulate eclipses, battery cycles, cold plates, coolant flow, component hotspots or correlations between failures. See [NASA power guidance](https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/) and [thermal guidance](https://www.nasa.gov/smallsat-institute/sst-soa/thermal-control/).
 
-The UK file is a deliberately selected set of ten public examples across England, Scotland and Wales. It includes past commissioning events and pending targets. It is neither a national inventory nor a representative delay sample. Each row is one source statement. A blank means unknown or omitted. Source dates on undated pages are blank. Baseline observation date is 28 December 2026. Repeated project IDs preserve different milestone definitions and conflicting sizes. Never sum rows. The 97 and 98 MW Hayes expansion figures both remain in the file. None of these sites supplies a price quote to this model.
+Annual flight attempts are spread across quarters by differencing cumulative rounded-down flight counts. The default is 13 flights per quarter for 32 quarters. There are 31 three-tonne spacecraft per attempt plus a five-tonne dispenser. The first quarter of service follows one quarter of commissioning. At 98% entry probability each cohort has 394.94 expected entries, then 2% permanent attrition per year. Surviving units are available 90% of the time, independently of utilisation. Use 100% if the reported average already includes outages. Each cohort retires after four service years. Later flights replace expiring cohorts. Cash flows continue through the final retirement. Expected values hide tail risk.
 
-Dates in the claims file identify publication, revision, capture or review at the precision available. Live links can change. Consult the cited historical comparison for the paired designs. Research papers, operator announcements, targets and comments have distinct evidentiary weight. No reader comments are used as flight measurements.
+The steady-state table holds performance fixed at beginning of life, entry at 100% and attrition at zero. The linked case includes losses, costs and the assumed ramp. The model reports average available IT MW before demand, plus spacecraft tonnes placed on manifests. Failed entries need not reach orbit. The lifecycle charge is a configurable economic sensitivity per kg built at scheduled retirement, zero in the reference. Separate disposal expense is $30,000 per entry. Neither prices the full externalities of debris, launches, visibility or re-entry.
+
+## Work, revenue and demand
+
+The [Together listing](https://www.together.ai/models/qwen2-5-7b-instruct-turbo) records $0.30 per million tokens for both directions on a related FP8 model. The service protocol uses BF16. No quality equivalence, commercial availability, sales contract or buyer is assumed as evidence. Treat 500 billable tokens per accepted answer as an assumed blended conversion, including the expense of retries. It is not measured from the test set. A lower token count at the same price reduces receipts. Failed or late work earns nothing in this service convention.
+
+    available MW = sum(survivors × availability × usable IT kW) / 1000
+    cohort answers = available cohort kW / 175 × 500/s × 80% sold × seconds × productivity
+    opening USD per million answers = 0.30 × 500 × (1 − prelaunch price decline)^9
+    annual selling price = opening price × (1 − annual price decline)^programme year
+
+The code uses the configured larger design kW, calendar-year gap and 8,760 hours/year. First programme year is zero. With unchanged prices the service needs buyers for about 69 trillion accepted answers in year five. Demand is an assumed sold share of capacity, without elasticity or guaranteed take-up. Hardware gains compound by manufacturing year, installed software gains by integer age, shared prelaunch gains by calendar-year gap. Capacity scales linearly with usable IT. The comparison holds task quality and completion deadline fixed. Model compression, networking and demand can break that relationship.
+
+A decline in the **cost to produce** an answer need not pass through to the **price paid** by the buyer. The cost_transfer rows reduce the cost of new ground capacity by 20% for each successive annual vintage and multiply this annual percentage by 0, 0.25, 0.5 or 1 for the price fall. Earlier cohorts keep their original costs. The configured_transfer row reads the editable pass_through fraction. These are reduced-form scenarios. Avoid adding another productivity improvement for the same cost reduction. The selected mission uses its explicit annual_price_decline and ground_vintage_cost_decline. The buy_instead row replaces sales with the assumed avoided third-party bill falling at the specified cost rate. It assumes complete ability to stop purchasing. No sale is added to the saving.
+
+## Incremental economics to SpaceX
+
+Each spacecraft costs an assumed $3m of compute and $500,000 for the rest. Each dedicated flight consumes $20m of resources irrespective of payload. The latter is a hypothetical fully allocated cost based on $200/kg at 100 t, independent of the tariff in the old comparison. An optional after-tax opportunity charge captures displaced business, zero in the reference. The [10-Q](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm) documents the principle of eliminating internal launch revenue. The [Q3 release](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm) combines several businesses. It cannot determine AI1 pricing or margins.
+
+Charge $1bn of development at programme start without a tax credit and $100,000 per surviving unit-year for operations including links, ground stations and risk allowance. These are placeholders. No tariff, launch contract or claim about SpaceX's internal costs follows. Charge all attempted units and launch outlays even on failure. Straight-line depreciation spreads each cohort’s paid capital over its planned service life, including the expected cost of failed units. Actual impairment timing could differ. No terminal multiple, hardware resale, debt, working capital, tax loss carryforwards or pre-start expenditures beyond this development allowance. No residual orbital or computing hardware value is assumed.
+
+    operating profit = external revenue or avoided purchases − operating costs − depreciation
+    NOPAT = operating profit − 21% × max(0, operating profit)
+    end-quarter operating cash = NOPAT + depreciation
+    NPV = − development + sum(end cash / (1+r)^((t+1)/4) − opening outlays / (1+r)^(t/4))
+
+Quarter t begins at zero. Annual real r = 10%. The 21% charge is illustrative on positive quarterly operating profit. NOPAT approximates after-tax operating contribution before financing. Free cash flow also deducts investment. Peak funding is the largest undiscounted cumulative shortfall after opening commitments. total_invested includes development, spacecraft and launch outlays before financing. Negative cases assume all scheduled flights proceed. The one-year deployment case shows a limited commitment with the same development bill.
+
+Project NPV is a possible addition to operating asset value at start if the alternative is doing nothing. Subtract ground NPV for the mutually exclusive build decision. incremental_vs_best instead subtracts max(0, ground NPV). The reference-year fields discount these figures another nine years assuming all project flows start in 2035. They are conditional present values, with no probability weighting or inference about what markets already price. Do not add the value of launch revenue, internal inference savings and external sales for the same work. A discretionary investor can decline a negative project.
+
+The model solves separately for the selling-price erosion that drives standalone NPV to zero and the flat-price multiplier required to break even. The latter also scales required utilisation because demand affects receipts only. Null means no feasible root within the search (0–100% erosion or up to 1,024× price). An implied utilisation above 100% is unattainable. The pre-tax cost per million uses discounted costs divided by discounted accepted answers and excludes tax effects.
+
+## Matched ground alternative
+
+At entry the ground operator buys enough 175 kW equivalents to match each cohort’s highest required service rate, accounting for its own availability and relative productivity. Shared software gains cancel in sizing. Provisioned equipment is paid for at entry and depreciated over the same life. Ground availability starts at 100%, deliberately favourable to ground. Test 90% separately. Ground operations are $50,000 per provisioned unit-year. Electricity follows output at the configured tariff and PUE, with demand utilisation treated as paid share of full service capacity. There is no automatic power saving for unsold capacity. Fixed plant and staffing stay until cohort retirement.
+
+Use an annual shell charge based on [JLL p. 25](https://www.jll.com/content/dam/jllcom/en/global/documents/reports/research-reports/26-research-global-data-center-outlook-new.pdf#page=25) and the [capital recovery factor](https://atb.nlr.gov/electricity/2024/equations_%26_variables), treating capacity as divisible with the remaining life recoverable through future users. For years n and real discount r, A(n) = [1 − (1 + r)^(-n)] / r, or n at zero. The annual shell charge per equivalent is $1,977,500 / A(20). The linked comparison charges one quarter at each quarter end. The separate capital_recovery check reproduces four year-end payments at the single-unit boundary. Neither is a firm bid, and ground build time, residual value, local grid prices, land and fit-out need quotes.
+
+A ground delay shifts the entire alternative, including its expiry, by whole years. Calendar selling prices continue to fall. Demand remains available and the delayed build retains the same vintage technology. This favours an orbital head start over an alternative that also improves while waiting. The [UK cases](evidence/uk.csv) illustrate different milestones. Their dates are not inputs to the cash flows. They do not establish a typical delay.
+
+## Reproduction
+
+[scenarios.py](model/scenarios.py) gives each row’s overrides. All rows inherit the common baseline except the explicit edits, including the annual price path. [annual.csv](releases/v1.1.0/annual.csv) covers the selected path only. Discounting uses unrounded quarters. Tests include a hand-calculated single flight, zero-rate reconciliation and deliberately infeasible configurations. Use the [v1.0 tag](https://github.com/OpenXeroth/orbital-compute-observatory/tree/v1.0.0) for the original independent estimates.

@@ -9,7 +9,7 @@ from model.score import compare
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "assumptions/baseline.json").read_text())
-RESULT = evaluate(CFG)
+RESULT = evaluate(CFG)["independent_bounds"]
 ENV = CFG["environments"]["illustration"]
 
 
@@ -78,13 +78,21 @@ class TestWork(unittest.TestCase):
         header = "request_id,sent_ms,elapsed_ms,correct\n"
         with tempfile.TemporaryDirectory() as tmp:
             a, b = Path(tmp) / "a.csv", Path(tmp) / "b.csv"
-            a.write_text(header + "a,0,999,1\nb,1,2000,1\nc,2,10,0\n")
-            b.write_text(header + "a,0,2001,1\nb,1,2000,1\nc,2,,0\n")
-            self.assertEqual(compare(a, b)["work_ratio"], 0.5)
-            for data in ("a,0,0,1\n", "a,0,0,1\na,0,0,1\n", "a,0,nan,1\n"):
-                b.write_text(header + data)
+            a.write_text(header + "".join(f"{i},{i * 100},2000,1\n" for i in range(10)))
+            b.write_text(
+                header + "".join(f"{i},{i * 100},2001,1\n" if i % 2 else f"{i},{i * 100},100,1\n" for i in range(10))
+            )
+            result = compare(a, b, 10, 1, 0.1, 0.2)
+            self.assertEqual(result["work_ratio"], 0.5)
+            self.assertEqual(result["orbit"]["response_p99_ms"], ">2000")
+            self.assertEqual(result["ground"]["response_p99_ms"], 2000)
+            self.assertEqual(result["orbit"]["wh_per_accepted"], 40)
+            with self.assertRaises(ValueError):
+                compare(a, a, 10)
+            for bad in ("1,0,1,1", "0,5,100,1", "0,0,nan,1", "0,0,,1", "0,0,5,1\n0,100,2,1"):
+                b.write_text(header + bad + "\n")
                 with self.assertRaises(ValueError):
-                    compare(a, b)
+                    compare(a, b, 10, 1)
 
 
 class TestEvidence(unittest.TestCase):
@@ -98,6 +106,7 @@ class TestEvidence(unittest.TestCase):
             CFG["thermal"],
             CFG["fleet"],
             CFG["comparison"],
+            CFG["mission"],
         ]:
             self.assertTrue(set(section["refs"]) <= ids)
         uk = records("evidence/uk.csv")

@@ -107,7 +107,7 @@ def costs(p, c):
     return out
 
 
-def evaluate(cfg):
+def standalone(cfg):
     designs = {name: design_result(d, cfg) for name, d in cfg["designs"].items()}
     small, big = designs["june"], designs["larger"]
     p = cfg["designs"]["larger"]["average_kw"]
@@ -118,4 +118,23 @@ def evaluate(cfg):
         area_saved_m2=small["total_panel_m2"] - big["total_panel_m2"],
         replacements=replacements(p, cfg["fleet"]),
         costs=costs(p, cfg["comparison"]),
+    )
+
+
+def evaluate(cfg):
+    from .mission import integrated
+    from .scenarios import sweep
+
+    # Keep the v1.0 API for its archived configuration only.
+    old = standalone(cfg)
+    if "mission" not in cfg:
+        if "version" in cfg:
+            raise ValueError("Missing mission section")
+        return old
+    return dict(
+        version=cfg["version"],
+        as_of=cfg["as_of"],
+        mission=integrated(cfg),
+        scenarios=sweep(cfg),
+        independent_bounds=old,
     )
